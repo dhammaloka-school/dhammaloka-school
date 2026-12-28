@@ -473,4 +473,17 @@
           alert("දත්ත සාර්ථකව Import වුණා.");
         } catch(e){ alert("වලංගු JSON ගොනුවක් නොවේ."); }
       };
-      r.readAsText
+      r.readAsText<script>
+window.login = function(){
+  const p = (document.getElementById("pinInput")?.value || "").trim();
+  const r = p === "9999" ? "Admin" : p === "1111" ? "Teacher" : "";
+  if(!r) return alert("වැරදි PIN");
+  try{ localStorage.setItem("dhammaloka_role_v1", r); }catch(e){}
+  document.getElementById("loginBox")?.classList.add("hidden");
+  const app = document.getElementById("appBox");
+  if(app){ app.classList.remove("hidden"); app.style.display = "block"; }
+  const b = document.getElementById("roleBadge");
+  if(b) b.textContent = "භූමිකාව: " + r;
+};
+</script>
+
