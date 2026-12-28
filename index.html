@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ශ්‍රී ධම්මාලෝක දහම් පාසල - කළමනාකරණ පද්ධතිය</title>
+  <style>
+    :root{--primary:#1f4e78;--primary2:#163a5a;--bg:#f1f5f9;--card:#fff;--border:#cbd5e1;--text:#0f172a;--muted:#475569;--danger:#b91c1c;--ok:#15803d}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Sinhala",sans-serif;background:var(--bg);color:var(--text)}
+    header{background:var(--primary);color:#fff;padding:16px}
+    header h1{margin:0;font-size:20px}
+    header p{margin:4px 0 0;font-size:13px;opacity:.92}
+    .wrap{max-width:1180px;margin:14px auto;padding:0 12px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+    input,select,textarea,button{padding:9px 11px;border-radius:8px;border:1px solid var(--border);font-size:14px;font-family:inherit}
+    button{background:var(--primary);color:#fff;border:none;cursor:pointer;font-weight:600}
+    button:hover{background:var(--primary2)}
+    button.sec{background:#475569}
+    button.danger{background:var(--danger)}
+    button.ok{background:var(--ok)}
+    .badge{display:inline-block;background:#e0f2fe;color:#0369a1;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:700}
+    .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+    .tab{background:#e2e8f0;color:var(--text)}
+    .tab.active{background:var(--primary);color:#fff}
+    .table-wrap{overflow:auto;border:1px solid var(--border);border-radius:8px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;white-space:nowrap}
+    th{background:#f8fafc;position:sticky;top:0}
+    .sun-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:5px;margin-top:8px}
+    .sun-btn{padding:6px 4px;font-size:12px;background:#e2e8f0;color:#0f172a;border:1px solid #94a3b8}
+    .sun-btn.present{background:#16a34a;color:#fff;border-color:#15803d}
+    .hidden{display:none!important}
+    .small{font-size:12px;color:var(--muted)}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+    .stat{background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:10px}
+    .stat b{display:block;font-size:20px;color:var(--primary)}
+    @media print{
+      header,.no-print,.tabs,.card.login-card{display:none!important}
+      body{background:#fff}
+      .card{border:none;box-shadow:none;padding:0}
+      @page{size:A3 landscape;margin:8mm}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ශ්‍රී ධම්මාලෝක දහම් පාසල</h1>
+    <p>ලියාපදිංචි අංකය: 3106203113567 • ඒකාබද්ධ කළමනාකරණ පද්ධතිය</p>
+  </header>
+
+  <div class="wrap">
+    <!-- LOGIN -->
+    <div id="loginBox" class="card login-card" style="max-width:420px;margin:28px auto">
+      <h2 style="margin-top:0">PIN මඟින් ඇතුළු වන්න</h2>
+      <p class="small">Admin: <b>9999</b> | Teacher: <b>1111</b></p>
+      <div class="row">
+        <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN අංකය (9999 / 1111)" style="flex:1" />
+        <button onclick="login()">ඇතුළු වන්න</button>
+      </div>
+      <p id="loginMsg" class="small" style="color:var(--danger)"></p>
+    </div>
+
+    <!-- APP -->
+    <div id="appBox" class="hidden">
+      <div class="card no-print">
+        <div class="row" style="justify-content:space-between">
+          <div class="row">
+            <span id="roleBadge" class="badge">භූමිකාව</span>
+            <button class="sec" onclick="exportJSON()">JSON</button>
+            <button class="sec" onclick="exportCSV()">CSV</button>
+            <label class="sec" style="padding:9px 11px;border-radius:8px;color:#fff;cursor:pointer;font-size:14px;font-weight:600">
+              Import JSON <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+            </label>
+            <button class="ok" onclick="window.print()">Print / A3</button>
+          </div>
+          <button class="danger" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="small">මුළු ශිෂ්‍යයන්</span><b id="stStudents">0</b></div>
+          <div class="stat"><span class="small">මුළු ගුරුවරුන්</span><b id="stTeachers">0</b></div>
+          <div class="stat"><span class="small">සාමාන්‍ය පැමිණීම (48)</span><b id="stAvgAtt">0</b></div>
+          <div class="stat"><span class="small">විභාග වාර්තා</span><b id="stExams">0</b></div>
+        </div>
+      </div>
+
+      <div class="tabs no-print">
+        <button class="tab active" data-tab="students" onclick="switchTab('students')">ශිෂ්‍ය ලේඛනය</button>
+        <button class="tab" data-tab="attendance" onclick="switchTab('attendance')">ඉරිදා 48 පැමිණීම</button>
+        <button class="tab" data-tab="teachers" onclick="switchTab('teachers')">ගුරු නාමාවලිය</button>
+        <button class="tab" data-tab="exams" onclick="switchTab('exams')">විභාග (2020+)</button>
+        <button class="tab" data-tab="skills" onclick="switchTab('skills')">කුසලතා & Merit</button>
+      </div>
+
+      <!-- TAB 1: STUDENTS -->
+      <section id="tab-students" class="card">
+        <h3 style="margin-top:0">ශිෂ්‍ය / වාර්තා ඇතුළත් කිරීම</h3>
+        <div class="grid no-print">
+          <input id="sYear" type="number" value="2026" placeholder="වසර" />
+          <input id="sNo" placeholder="අංකය" />
+          <input id="sName" placeholder="නම" />
+          <input id="sGrade" placeholder="ශ්‍රේණිය" />
+          <input id="sAtt" type="number" min="0" max="48" placeholder="පැමිණීම (0-48)" />
+          <button onclick="addStudent()">එක් කරන්න</button>
+        </div>
+
+        <div class="row no-print" style="margin:12px 0">
+          <input id="sSearch" placeholder="නම හෝ අංකය සොයන්න..." oninput="renderStudents()" style="min-width:240px" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>වසර</th><th>අංකය</th><th>නම</th><th>ශ්‍රේණිය</th><th>පැමිණීම</th><th class="no-print">ක්‍රියා</th></tr>
+            </thead>
+            <tbody id="studentBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: 48-SUNDAY ATTENDANCE -->
+      <section id="tab-attendance" class="card hidden">
+        <h3 style="margin-top:0">ඉරිදා 48 පැමිණීම් ලේඛනය</h3>
+        <div class="row no-print" style="margin-bottom:10px">
+          <select id="attStudentSelect" onchange="renderAttendanceEditor()" style="min-width:260px"></select>
+          <span id="attSummary" class="badge">0 / 48</span>
+        </div>
+        <div id="sunGrid" class="sun-grid no-print"></div>
+
+        <div class="table-wrap" style="margin-top:14px">
+          <table>
+            <thead><tr id="attHead"></tr></thead>
+            <tbody id="attBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: TEACHERS -->
+      <section id="tab-teachers" class="card hidden">
+        <h3 style="margin-top:0">ගුරු නාමාවලිය</h3>
+        <div class="grid no-print">
+          <input id="tName" placeholder="ගුරුවරයාගේ නම" />
+          <input id="tGrade" placeholder="භාර ශ්‍රේණිය" />
+          <input id="tPhone" placeholder="දුරකථන" />
+          <input id="tSign" placeholder="අත්සන්/සටහන" />
+          <label class="sec" style="padding:9px 11px;border-radius:8px;color:#fff;cursor:pointer;text-align:center">
+            ඡායාරූපය <input id="tPhoto" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button onclick="addTeacher()">ගුරු එක් කරන්න</button>
+        </div>
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead><tr><th>ඡායාරූපය</th><th>නම</th><th>ශ්‍රේණිය</th><th>දුරකථන</th><th>අත්සන්/සටහන</th><th class="no-print">ක්‍රියා</th></tr></thead>
+            <tbody id="teacherBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: EXAMS -->
+      <section id="tab-exams" class="card hidden">
+        <h3 style="margin-top:0">විභාග ප්‍රතිඵල (2020 සිට)</h3>
+        <div class="grid no-print">
+          <select id="eYear">
+            <option>2026</option><option>2025</option><option>2024</option><option>2023</option>
+            <option>2022</option><option>2021</option><option>2020</option>
+          </select>
+          <input id="eNo" placeholder="ශිෂ්‍ය අංකය" />
+          <input id="eName" placeholder="නම" />
+          <input id="eSubject" placeholder="විෂය" />
+          <input id="eMarks" type="number" min="0" max="100" placeholder="ලකුණු" />
+          <button onclick="addExam()">එක් කරන්න</button>
+        </div>
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead><tr><th>වසර</th><th>අංකය</th><th>නම</th><th>විෂය</th><th>ලකුණු</th><th class="no-print">ක්‍රියා</th></tr></thead>
+            <tbody id="examBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: SKILLS & MERIT -->
+      <section id="tab-skills" class="card hidden">
+        <h3 style="margin-top:0">ශිෂ්‍ය කුසලතා & Merit ලකුණු</h3>
+        <div class="grid no-print">
+          <input id="kNo" placeholder="ශිෂ්‍ය අංකය" />
+          <input id="kName" placeholder="නම" />
+          <input id="kSkill" placeholder="කුසලතාව (උදා: ගායනා, චිත්‍ර)" />
+          <input id="kMerit" type="number" placeholder="Merit ලකුණු" />
+          <button onclick="addSkill()">එක් කරන්න</button>
+        </div>
+        <div class="table-wrap" style="margin-top:12px">
+          <table>
+            <thead><tr><th>අංකය</th><th>නම</th><th>කුසලතාව</th><th>Merit</th><th class="no-print">ක්‍රියා</th></tr></thead>
+            <tbody id="skillBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const ROLE_KEY = "dhammaloka_role_v1";
+    const DATA_KEY = "dhammaloka_full_data_v1";
+    const LITE_KEY = "dhammaloka_records_v1";
+
+    let state = loadState();
+
+    function loadState(){
+      const raw = localStorage.getItem(DATA_KEY);
+      if (raw) {
+        try { return JSON.parse(raw); } catch(e){}
+      }
+      let migrated = [];
+      try {
+        const lite = JSON.parse(localStorage.getItem(LITE_KEY) || "[]");
+        if (Array.isArray(lite)) {
+          migrated = lite.map((r, i) => ({
+            id: r.id || (Date.now() + i),
+            year: r.year || 2026,
+            no: r.no || "",
+            name: r.name || "",
+            grade: r.grade || "",
+            sundays: Array.from({length:48}, (_, idx) => idx < (Number(r.att)||0) ? 1 : 0)
+          }));
+        }
+      } catch(e){}
+      return { students: migrated, teachers: [], exams: [], skills: [] };
+    }
+
+    function saveState(){
+      localStorage.setItem(DATA_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function currentRole(){ return localStorage.getItem(ROLE_KEY) || ""; }
+    function isAdmin(){ return currentRole() === "Admin"; }
+
+    function login(){
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin === "9999") localStorage.setItem(ROLE_KEY, "Admin");
+      else if (pin === "1111") localStorage.setItem(ROLE_KEY, "Teacher");
+      else { document.getElementById("loginMsg").textContent = "වැරදි PIN අංකයකි."; return; }
+      document.getElementById("loginMsg").textContent = "";
+      syncAuth();
+    }
+
+    function logout(){
+      localStorage.removeItem(ROLE_KEY);
+      syncAuth();
+    }
+
+    function syncAuth(){
+      const role = currentRole();
+      document.getElementById("loginBox").classList.toggle("hidden", !!role);
+      document.getElementById("appBox").classList.toggle("hidden", !role);
+      if (role){
+        document.getElementById("roleBadge").textContent = "භූමිකාව: " + role;
+        renderAll();
+      }
+    }
+
+    function switchTab(name){
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      ["students","attendance","teachers","exams","skills"].forEach(t => {
+        document.getElementById("tab-"+t).classList.toggle("hidden", t !== name);
+      });
+    }
+
+    function addStudent(){
+      const year = Number(document.getElementById("sYear").value) || 2026;
+      const no = document.getElementById("sNo").value.trim();
+      const name = document.getElementById("sName").value.trim();
+      const grade = document.getElementById("sGrade").value.trim();
+      const att = Math.max(0, Math.min(48, Number(document.getElementById("sAtt").value) || 0));
+      if (!name) return alert("ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න.");
+      state.students.push({
+        id: Date.now(),
+        year, no, name, grade,
+        sundays: Array.from({length:48}, (_, i) => i < att ? 1 : 0)
+      });
+      ["sNo","sName","sGrade","sAtt"].forEach(id => document.getElementById(id).value = "");
+      saveState();
+    }
+
+    function deleteItem(listName, id){
+      if (!isAdmin()) return alert("මැකීමට Admin අවසරය අවශ්‍යයි.");
+      state[listName] = state[listName].filter(x => x.id !== id);
+      saveState();
+    }
+
+    function renderStudents(){
+      const q = (document.getElementById("sSearch").value || "").toLowerCase();
+      const rows = state.students.filter(s =>
+        (s.name||"").toLowerCase().includes(q) || (s.no||"").toLowerCase().includes(q)
+      );
+      document.getElementById("studentBody").innerHTML = rows.length ? rows.map(s => {
+        const cnt = (s.sundays||[]).reduce((a,b)=>a+(b?1:0),0);
+        return `<tr>
+          <td>${s.year}</td><td>${esc(s.no)}</td><td>${esc(s.name)}</td><td>${esc(s.grade)}</td>
+          <td>${cnt} / 48</td>
+          <td class="no-print">${isAdmin() ? `<button class="danger" onclick="deleteItem('students',${s.id})">මකන්න</button>` : "-"}</td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="6" style="text-align:center;color:#64748b">වාර්තා නැත</td></tr>`;
+    }
+
+    function renderAttendance(){
+      const sel = document.getElementById("attStudentSelect");
+      const prev = sel.value;
+      sel.innerHTML = state.students.map(s => `<option value="${s.id}">${esc(s.no)} - ${esc(s.name)} (${esc(s.grade)})</option>`).join("");
+      if (prev && state.students.some(s => String(s.id) === prev)) sel.value = prev;
+      renderAttendanceEditor();
+
+      document.getElementById("attHead").innerHTML = `<th>නම</th><th>මුළු</th>` +
+        Array.from({length:48}, (_,i)=>`<th>ඉ${i+1}</th>`).join("");
+      document.getElementById("attBody").innerHTML = state.students.map(s => {
+        const sun = s.sundays || Array(48).fill(0);
+        const tot = sun.reduce((a,b)=>a+(b?1:0),0);
+        return `<tr><td>${esc(s.name)}</td><td><b>${tot}</b></td>` +
+          sun.map(v => `<td>${v ? "✓" : ""}</td>`).join("") + `</tr>`;
+      }).join("");
+    }
+
+    function renderAttendanceEditor(){
+      const id = Number(document.getElementById("attStudentSelect").value);
+      const s = state.students.find(x => x.id === id);
+      const grid = document.getElementById("sunGrid");
+      if (!s){ grid.innerHTML = ""; document.getElementById("attSummary").textContent = "0 / 48"; return; }
+      s.sundays = s.sundays || Array(48).fill(0);
+      const tot = s.sundays.reduce((a,b)=>a+(b?1:0),0);
+      document.getElementById("attSummary").textContent = `${tot} / 48`;
+      grid.innerHTML = s.sundays.map((v, i) =>
+        `<button class="sun-btn ${v?'present':''}" onclick="toggleSunday(${s.id},${i})">ඉ${i+1}</button>`
+      ).join("");
+    }
+
+    function toggleSunday(id, idx){
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      s.sundays[idx] = s.sundays[idx] ? 0 : 1;
+      saveState();
+    }
+
+    function addTeacher(){
+      const name = document.getElementById("tName").value.trim();
+      const grade = document.getElementById("tGrade").value.trim();
+      const phone = document.getElementById("tPhone").value.trim();
+      const sign = document.getElementById("tSign").value.trim();
+      const file = document.getElementById("tPhoto").files[0];
+      if (!name) return alert("ගුරුවරයාගේ නම ඇතුළත් කරන්න.");
+
+      const finish = (photo) => {
+        state.teachers.push({ id: Date.now(), name, grade, phone, sign, photo: photo || "" });
+        ["tName","tGrade","tPhone","tSign"].forEach(id => document.getElementById(id).value = "");
+        document.getElementById("tPhoto").value = "";
+        saveState();
+      };
+      if (file){
+        const r = new FileReader();
+        r.onload = () => finish(r.result);
+        r.readAsDataURL(file);
+      } else finish("");
+    }
+
+    function renderTeachers(){
+      document.getElementById("teacherBody").innerHTML = state.teachers.length ? state.teachers.map(t => `
+        <tr>
+          <td>${t.photo ? `<img src="${t.photo}" style="width:42px;height:42px;object-fit:cover;border-radius:6px">` : "-"}</td>
+          <td>${esc(t.name)}</td><td>${esc(t.grade)}</td><td>${esc(t.phone)}</td><td>${esc(t.sign)}</td>
+          <td class="no-print">${isAdmin() ? `<button class="danger" onclick="deleteItem('teachers',${t.id})">මකන්න</button>` : "-"}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="6" style="text-align:center;color:#64748b">ගුරු වාර්තා නැත</td></tr>`;
+    }
+
+    function addExam(){
+      const year = document.getElementById("eYear").value;
+      const no = document.getElementById("eNo").value.trim();
+      const name = document.getElementById("eName").value.trim();
+      const subject = document.getElementById("eSubject").value.trim();
+      const marks = document.getElementById("eMarks").value.trim();
+      if (!name || !subject) return alert("නම සහ විෂය ඇතුළත් කරන්න.");
+      state.exams.push({ id: Date.now(), year, no, name, subject, marks });
+      ["eNo","eName","eSubject","eMarks"].forEach(id => document.getElementById(id).value = "");
+      saveState();
+    }
+
+    function renderExams(){
+      document.getElementById("examBody").innerHTML = state.exams.length ? state.exams.map(e => `
+        <tr>
+          <td>${esc(e.year)}</td><td>${esc(e.no)}</td><td>${esc(e.name)}</td><td>${esc(e.subject)}</td><td>${esc(e.marks)}</td>
+          <td class="no-print">${isAdmin() ? `<button class="danger" onclick="deleteItem('exams',${e.id})">මකන්න</button>` : "-"}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="6" style="text-align:center;color:#64748b">විභාග වාර්තා නැත</td></tr>`;
+    }
+
+    function addSkill(){
+      const no = document.getElementById("kNo").value.trim();
+      const name = document.getElementById("kName").value.trim();
+      const skill = document.getElementById("kSkill").value.trim();
+      const merit = document.getElementById("kMerit").value.trim();
+      if (!name || !skill) return alert("නම සහ කුසලතාව ඇතුළත් කරන්න.");
+      state.skills.push({ id: Date.now(), no, name, skill, merit });
+      ["kNo","kName","kSkill","kMerit"].forEach(id => document.getElementById(id).value = "");
+      saveState();
+    }
+
+    function renderSkills(){
+      document.getElementById("skillBody").innerHTML = state.skills.length ? state.skills.map(k => `
+        <tr>
+          <td>${esc(k.no)}</td><td>${esc(k.name)}</td><td>${esc(k.skill)}</td><td>${esc(k.merit)}</td>
+          <td class="no-print">${isAdmin() ? `<button class="danger" onclick="deleteItem('skills',${k.id})">මකන්න</button>` : "-"}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="5" style="text-align:center;color:#64748b">කුසලතා වාර්තා නැත</td></tr>`;
+    }
+
+    function renderStats(){
+      document.getElementById("stStudents").textContent = state.students.length;
+      document.getElementById("stTeachers").textContent = state.teachers.length;
+      document.getElementById("stExams").textContent = state.exams.length;
+      const avg = state.students.length
+        ? (state.students.reduce((acc,s)=>acc+(s.sundays||[]).reduce((a,b)=>a+(b?1:0),0),0) / state.students.length).toFixed(1)
+        : "0";
+      document.getElementById("stAvgAtt").textContent = avg;
+    }
+
+    function renderAll(){
+      renderStats();
+      renderStudents();
+      renderAttendance();
+      renderTeachers();
+      renderExams();
+      renderSkills();
+    }
+
+    function exportJSON(){
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+      downloadBlob(blob, "dhammaloka-backup.json");
+    }
+
+    function exportCSV(){
+      const header = ["Year","No","Name","Grade","Attendance_48"];
+      const lines = [header.join(",")].concat(
+        state.students.map(s => {
+          const cnt = (s.sundays||[]).reduce((a,b)=>a+(b?1:0),0);
+          return [s.year,s.no,s.name,s.grade,cnt].map(v => `"${String(v||"").replace(/"/g,'""')}"`).join(",");
+        })
+      );
+      downloadBlob(new Blob(["\uFEFF"+lines.join("\n")], {type:"text/csv;charset=utf-8"}), "dhammaloka-students.csv");
+    }
+
+    function importJSON(ev){
+      const f = ev.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (Array.isArray(parsed)) {
+            state.students = parsed.map((x,i)=>({
+              id:x.id||Date.now()+i, year:x.year||2026, no:x.no||"", name:x.name||"", grade:x.grade||"",
+              sundays:Array.from({length:48},(_,idx)=>idx<(Number(x.att)||0)?1:0)
+            }));
+          } else {
+            state = {
+              students: parsed.students || [],
+              teachers: parsed.teachers || [],
+              exams: parsed.exams || [],
+              skills: parsed.skills || []
+            };
+          }
+          saveState();
+          alert("දත්ත සාර්ථකව Import වුණා.");
+        } catch(e){ alert("වලංගු JSON ගොනුවක් නොවේ."); }
+      };
+      r.readAsText
